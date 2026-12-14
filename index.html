@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>玩卦直播間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9efe9;
+    --bg2:#dde7dd;
+    --ink:#1c2b26;
+    --muted:#5a6d64;
+    --card:#f7faf5;
+    --line:#c9d6c9;
+    --gold:#b8862b;
+    --gold-bright:#e8c26a;
+    --navy:#12263f;
+    --navy2:#0b1a2e;
+    --felt:#1e6b4a;
+    --felt2:#14503a;
+    --tile:#fdfaf0;
+    --tile-edge:#d8cfae;
+    --tile-ink:#17352a;
+    --red:#b23a2e;
+    --accent:#1e6b4a;
+    --shadow:0 10px 28px rgba(18,38,63,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1622;
+      --bg2:#0d1d2e;
+      --ink:#eef3ec;
+      --muted:#a7b8ad;
+      --card:#122636;
+      --line:#24404f;
+      --gold:#d9a94a;
+      --accent:#57c48d;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink);
+    line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer;min-height:44px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
+
+  /* ---------- 直播舞台 ---------- */
+  .stage{
+    margin:18px auto 0;max-width:1080px;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%,rgba(232,194,106,.28),transparent 60%),
+      linear-gradient(180deg,var(--navy),var(--navy2));
+    border:2px solid var(--gold);
+    border-radius:22px;
+    color:#f4ecd8;
+    padding:34px 22px 30px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .stage::before,.stage::after{
+    content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    border:1px solid rgba(232,194,106,.25);pointer-events:none;
+  }
+  .stage::before{left:-110px;top:-110px}
+  .stage::after{right:-110px;bottom:-130px}
+  .live-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .live-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#a52a20;color:#fff;font-weight:700;font-size:.82rem;
+    padding:4px 14px;border-radius:999px;letter-spacing:.14em;
+  }
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .stage-tag{
+    display:inline-flex;align-items:center;
+    border:1px solid rgba(232,194,106,.6);color:var(--gold-bright);
+    padding:3px 14px;border-radius:999px;font-size:.82rem;letter-spacing:.2em;
+  }
+  h1{
+    font-family:"Noto Serif TC",serif;font-weight:900;
+    font-size:clamp(2.4rem,8vw,4rem);margin:0;letter-spacing:.12em;
+    color:#f8efD2;text-shadow:0 3px 18px rgba(0,0,0,.5);
+  }
+  .slogan{
+    font-family:"Noto Serif TC",serif;font-weight:700;
+    font-size:clamp(1.15rem,4vw,1.6rem);color:var(--gold-bright);
+    margin:10px 0 4px;letter-spacing:.18em;
+  }
+  .stage-lines{margin:14px auto 0;max-width:640px;color:#d9e2d4;font-size:1rem}
+  .stage-lines p{margin:2px 0}
+
+  /* ---------- 遊戲桌 ---------- */
+  .table{
+    margin:26px auto 0;max-width:820px;
+    background:radial-gradient(ellipse 80% 90% at 50% 40%,var(--felt),var(--felt2));
+    border:10px solid #5d3d22;
+    border-radius:26px;
+    box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 14px 30px rgba(0,0,0,.35);
+    padding:26px 18px 24px;
+    position:relative;
+  }
+  .table-label{
+    position:absolute;top:10px;left:16px;color:rgba(255,255,255,.75);
+    font-size:.8rem;letter-spacing:.3em;
+  }
+  .table-count{
+    position:absolute;top:10px;right:16px;color:rgba(255,255,255,.85);
+    font-size:.85rem;
+  }
+  .draw-zone{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:14px}
+
+  /* 麻將卦牌 */
+  .big-tile{
+    width:168px;min-height:228px;
+    background:linear-gradient(160deg,#fffdf4,var(--tile) 55%,#efe6cc);
+    border:1px solid var(--tile-edge);
+    border-radius:16px;
+    box-shadow:0 8px 0 #cbbd92,0 18px 30px rgba(0,0,0,.45);
+    color:var(--tile-ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:16px 12px;gap:8px;text-align:center;
+  }
+  .big-tile.flip{animation:flip .55s ease}
+  @keyframes flip{0%{transform:rotateY(90deg) scale(.94)}100%{transform:rotateY(0) scale(1)}}
+  .big-tile .no{font-size:.8rem;color:var(--red);font-weight:700;letter-spacing:.25em}
+  .big-tile .name{
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:2.1rem;
+    letter-spacing:.14em;line-height:1.15;color:#14342a;
+  }
+  .big-tile .kw{font-size:.92rem;color:#6a5a2e;font-weight:700;letter-spacing:.2em}
+  .big-tile.back{
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px),
+      linear-gradient(160deg,#2e8a5f,#1c5c3e);
+    border-color:#17492f;color:#eaf5ec;
+    box-shadow:0 8px 0 #123d28,0 18px 30px rgba(0,0,0,.45);
+  }
+  .big-tile.back .back-mark{
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:3rem;
+    border:2px solid rgba(232,194,106,.85);border-radius:50%;
+    width:92px;height:92px;display:grid;place-items:center;color:var(--gold-bright);
+  }
+  .big-tile.back .back-sub{letter-spacing:.35em;font-size:.85rem;color:#cfe6d4}
+
+  .lines{display:flex;flex-direction:column;gap:5px;width:76px}
+  .lines .yao{display:flex;gap:8px;height:8px}
+  .lines .yao i{flex:1;background:#17352a;border-radius:2px}
+  .lines .yao.yin i{flex:1}
+  .lines.small{width:40px;gap:3px}
+  .lines.small .yao{height:5px;gap:5px}
+  .lines.mini{width:30px;gap:2px}
+  .lines.mini .yao{height:4px;gap:4px}
+  .lines.on-dark .yao i{background:var(--gold-bright)}
+
+  .draw-reading{max-width:560px;color:#eef6ee;text-align:center;min-height:3.2em}
+  .draw-reading .upper-lower{color:var(--gold-bright);font-weight:700;letter-spacing:.12em}
+  .draw-reading p{margin:4px 0}
+  .draw-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn-gold{
+    background:linear-gradient(180deg,#f0cd78,#d9a94a);color:#3a2a08;
+    border:1px solid #a87c26;border-radius:999px;
+    padding:10px 30px;font-weight:900;font-size:1.05rem;letter-spacing:.15em;
+    box-shadow:0 5px 0 #8a641c,0 10px 20px rgba(0,0,0,.35);
+  }
+  .btn-gold:active{transform:translateY(3px);box-shadow:0 2px 0 #8a641c}
+  .btn-ghost{
+    background:rgba(255,255,255,.1);color:#eef6ee;
+    border:1px solid rgba(255,255,255,.55);border-radius:999px;
+    padding:10px 22px;font-weight:700;letter-spacing:.1em;
+  }
+  .hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
+  .hand:empty{display:none}
+  .hand-chip{
+    background:var(--tile);color:var(--tile-ink);
+    border:1px solid var(--tile-edge);border-radius:9px;
+    padding:5px 12px;font-family:"Noto Serif TC",serif;font-weight:700;
+    box-shadow:0 3px 0 #cbbd92;min-height:38px;
+  }
+  .hand-label{color:rgba(255,255,255,.8);font-size:.85rem;letter-spacing:.25em}
+
+  /* ---------- 區塊 ---------- */
+  section{margin-top:44px}
+  h2{
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.7rem;
+    margin:0 0 6px;letter-spacing:.08em;
+    display:flex;align-items:center;gap:12px;
+  }
+  h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .section-sub{color:var(--muted);margin:0 0 18px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px;box-shadow:var(--shadow);
+  }
+  .step .step-no{
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.5rem;color:var(--gold);
+  }
+  .step h3{margin:4px 0 6px;font-size:1.12rem;font-family:"Noto Serif TC",serif;letter-spacing:.1em}
+  .step p{margin:0;color:var(--muted);font-size:.95rem}
+
+  /* 八卦牌 */
+  .trigrams{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+  .tri-tile{
+    background:linear-gradient(160deg,#fffdf4,var(--tile) 60%,#efe6cc);
+    border:1px solid var(--tile-edge);border-radius:13px;
+    box-shadow:0 5px 0 #cbbd92;
+    color:var(--tile-ink);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:14px 4px 11px;min-height:118px;
+  }
+  .tri-tile .t-name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.45rem;line-height:1}
+  .tri-tile .t-nature{font-size:.82rem;color:var(--red);font-weight:700;letter-spacing:.15em}
+  .tri-tile.active{outline:3px solid var(--gold);outline-offset:1px}
+  .tri-tile:active{transform:translateY(3px);box-shadow:0 2px 0 #cbbd92}
+
+  /* 牌牆 */
+  .wall-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{
+    flex:1;min-width:200px;min-height:46px;
+    border:1px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--ink);
+    padding:10px 20px;font-size:1rem;
+  }
+  .filter-note{color:var(--muted);font-size:.92rem}
+  .filter-note button{
+    background:none;border:none;color:var(--accent);font-weight:700;
+    text-decoration:underline;padding:4px 6px;min-height:36px;
+  }
+  .wall{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+  .hex-tile{
+    background:linear-gradient(160deg,#fffdf4,var(--tile) 60%,#efe6cc);
+    border:1px solid var(--tile-edge);border-radius:12px;
+    box-shadow:0 4px 0 #cbbd92;
+    color:var(--tile-ink);
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:11px 2px 9px;min-height:104px;
+  }
+  .hex-tile .h-no{font-size:.72rem;color:var(--red);font-weight:700;letter-spacing:.1em}
+  .hex-tile .h-name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.12rem;line-height:1.2;letter-spacing:.06em}
+  .hex-tile.selected{outline:3px solid var(--gold);outline-offset:1px}
+  .hex-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #cbbd92}
+  .wall-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 0}
+
+  .detail{
+    margin-top:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);
+    padding:22px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+  }
+  .detail-tile{
+    width:128px;min-height:172px;flex:none;
+    background:linear-gradient(160deg,#fffdf4,var(--tile) 55%,#efe6cc);
+    border:1px solid var(--tile-edge);border-radius:14px;
+    box-shadow:0 6px 0 #cbbd92;
+    color:var(--tile-ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;
+  }
+  .detail-tile .no{font-size:.78rem;color:var(--red);font-weight:700;letter-spacing:.25em}
+  .detail-tile .name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.7rem;letter-spacing:.12em;line-height:1.15}
+  .detail-body{flex:1;min-width:240px}
+  .detail-body h3{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:1.45rem;letter-spacing:.08em}
+  .detail-body .comp{color:var(--gold);font-weight:700;letter-spacing:.1em;margin:0 0 8px}
+  .detail-body p{margin:0 0 6px}
+  .detail-body .ask{color:var(--muted)}
+
+  /* 思考題 */
+  .think{
+    background:linear-gradient(180deg,var(--navy),var(--navy2));
+    border:2px solid var(--gold);border-radius:20px;color:#f4ecd8;
+    padding:28px 24px;text-align:center;box-shadow:var(--shadow);
+  }
+  .think .q{
+    font-family:"Noto Serif TC",serif;font-weight:700;
+    font-size:clamp(1.2rem,4.5vw,1.65rem);line-height:1.7;
+    margin:6px auto 20px;max-width:640px;min-height:3.4em;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .think .q-label{color:var(--gold-bright);letter-spacing:.35em;font-size:.85rem}
+
+  footer{
+    margin-top:52px;text-align:center;color:var(--muted);
+    border-top:1px solid var(--line);padding-top:24px;
+  }
+  footer .f-slogan{
+    font-family:"Noto Serif TC",serif;font-weight:700;color:var(--ink);
+    font-size:1.08rem;letter-spacing:.12em;margin:0 0 6px;
+  }
+  footer p{margin:2px 0}
+
+  @media (max-width:760px){
+    .steps{grid-template-columns:1fr}
+    .trigrams{grid-template-columns:repeat(4,1fr)}
+    .wall{grid-template-columns:repeat(4,1fr)}
+    .detail{justify-content:center;text-align:center}
+    .detail-body{text-align:left}
+    .table{border-width:7px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .live-dot{animation:none}
+    .big-tile.flip{animation:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 直播舞台 -->
+  <header class="stage">
+    <div class="live-row">
+      <span class="live-badge"><span class="live-dot"></span>直播間</span>
+      <span class="stage-tag">霝動易學・玩卦</span>
+    </div>
+    <h1>玩卦直播間</h1>
+    <p class="slogan">玩中有悟，悟中有樂</p>
+    <div class="stage-lines">
+      <p>讓易經走下經典，走上遊戲桌。</p>
+      <p>用麻將認識六十四卦，用遊戲體驗變化智慧。</p>
+      <p>一桌玩出易經智慧，一局開啟人生思考。</p>
+    </div>
+
+    <!-- 遊戲桌：摸一張卦牌 -->
+    <div class="table">
+      <span class="table-label">卦 牌 桌</span>
+      <span class="table-count" id="drawCount">尚未開局</span>
+      <div class="draw-zone">
+        <div class="big-tile back" id="bigTile" aria-live="polite">
+          <div class="back-mark">卦</div>
+          <div class="back-sub">玩 卦</div>
+        </div>
+        <div class="draw-reading" id="drawReading">
+          <p>六十四張卦牌已經洗好，扣在桌上。</p>
+          <p>心裡想一件正在面對的事，摸一張，看看它怎麼說。</p>
+        </div>
+        <div class="draw-actions">
+          <button class="btn-gold" id="drawBtn" type="button">摸一張卦牌</button>
+          <button class="btn-ghost" id="resetBtn" type="button" hidden>重新洗牌</button>
+        </div>
+        <div class="hand-label" id="handLabel" hidden>我 摸 過 的 牌</div>
+        <div class="hand" id="hand"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 玩法 -->
+  <section aria-labelledby="howTitle">
+    <h2 id="howTitle">怎麼玩這一桌</h2>
+    <p class="section-sub">不用背卦辭，先玩起來，卦自然就認識了。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-no">一</div>
+        <h3>摸牌</h3>
+        <p>像摸麻將一樣，從六十四張卦牌裡摸一張。摸到哪一卦，就從哪一卦開始聊。</p>
+      </div>
+      <div class="step">
+        <div class="step-no">二</div>
+        <h3>認卦</h3>
+        <p>每一卦由上下兩個三爻卦組成：上卦看外在情勢，下卦看內在狀態。認得八卦，六十四卦就拆得開。</p>
+      </div>
+      <div class="step">
+        <div class="step-no">三</div>
+        <h3>悟一局</h3>
+        <p>把卦象對回自己的生活：現在的局面像哪一卦？下一步該進、該退，還是該等？</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 八卦牌 -->
+  <section aria-labelledby="triTitle">
+    <h2 id="triTitle">先認八張基本牌</h2>
+    <p class="section-sub">八卦是所有卦牌的零件。點一張，下面的牌牆就只留下含這個卦的牌。</p>
+    <div class="trigrams" id="trigrams"></div>
+  </section>
+
+  <!-- 六十四卦牌牆 -->
+  <section aria-labelledby="wallTitle">
+    <h2 id="wallTitle">六十四卦牌牆</h2>
+    <p class="section-sub">整副牌攤開在這裡。點任何一張，看它的組成與一句悟。</p>
+    <div class="wall-tools">
+      <input class="search" id="search" type="search" placeholder="搜尋卦名或關鍵字，例如：謙、等待、豐盛" aria-label="搜尋卦名或關鍵字">
+      <span class="filter-note" id="filterNote"></span>
+    </div>
+    <div class="wall" id="wall"></div>
+
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <!-- 一局人生思考 -->
+  <section aria-labelledby="thinkTitle">
+    <h2 id="thinkTitle">一局人生思考</h2>
+    <p class="section-sub">牌局會結束，思考才剛開始。抽一道題，帶回去想一想。</p>
+    <div class="think">
+      <div class="q-label">思 考 題</div>
+      <p class="q" id="question">你現在的人生局面，最像哪一卦？為什麼？</p>
+      <button class="btn-gold" id="questionBtn" type="button">再抽一道</button>
+    </div>
+  </section>
+
+  <footer>
+    <p class="f-slogan">一桌玩出易經智慧，一局開啟人生思考</p>
+    <p>霝動易學・玩卦直播間</p>
+    <p>#霝動易學 #玩卦直播間</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 八卦：爻由下而上，1=陽爻 0=陰爻 */
+  var TRIGRAMS = {
+    "乾":{lines:[1,1,1], nature:"天", attr:"健"},
+    "兌":{lines:[1,1,0], nature:"澤", attr:"悅"},
+    "離":{lines:[1,0,1], nature:"火", attr:"麗"},
+    "震":{lines:[1,0,0], nature:"雷", attr:"動"},
+    "巽":{lines:[0,1,1], nature:"風", attr:"入"},
+    "坎":{lines:[0,1,0], nature:"水", attr:"陷"},
+    "艮":{lines:[0,0,1], nature:"山", attr:"止"},
+    "坤":{lines:[0,0,0], nature:"地", attr:"順"}
+  };
+  var TRI_ORDER = ["乾","兌","離","震","巽","坎","艮","坤"];
+
+  /* 六十四卦（文王序）：[卦名, 上卦, 下卦, 關鍵字, 一句悟] */
+  var HEXAGRAMS = [
+    ["乾","乾","乾","剛健進取","力量充足時，方向比速度重要。"],
+    ["坤","坤","坤","柔順承載","先承接、先包容，厚德才能載物。"],
+    ["屯","坎","震","初生艱難","萬事起頭難，扎根比衝刺重要。"],
+    ["蒙","艮","坎","啟蒙求知","不懂就問，問對問題比急著給答案重要。"],
+    ["需","坎","乾","等待時機","雲上於天，耐心等一場及時雨。"],
+    ["訟","乾","坎","爭訟慎行","爭一口氣之前，先算算代價。"],
+    ["師","坤","坎","統眾用兵","帶團隊靠紀律，更靠得人心。"],
+    ["比","坎","坤","親近結盟","靠近對的人，力量自然匯聚。"],
+    ["小畜","巽","乾","小有積蓄","密雲不雨，先蓄勢、別搶跑。"],
+    ["履","乾","兌","謹慎踐行","如履虎尾，禮數與分寸護身。"],
+    ["泰","坤","乾","通泰交融","天地交泰，溝通一通，萬事皆通。"],
+    ["否","乾","坤","閉塞不通","不通的時候，守住自己就是進步。"],
+    ["同人","乾","離","同心協力","與人同心，難事也能成。"],
+    ["大有","離","乾","豐盛所有","富有時更要謙和，盛極防驕。"],
+    ["謙","坤","艮","謙遜受益","謙謙君子，低處自有流水來。"],
+    ["豫","震","坤","愉悅預備","順勢而動，也要提前預備。"],
+    ["隨","兌","震","隨順時勢","跟對趨勢，順勢而不盲從。"],
+    ["蠱","艮","巽","整治積弊","壞掉的要修，舊帳要清。"],
+    ["臨","坤","兌","親臨督導","走到現場，問題就解決一半。"],
+    ["觀","巽","坤","觀察省思","先看清全局，再決定出手。"],
+    ["噬嗑","離","震","咬合決斷","卡住的結，要果斷咬開。"],
+    ["賁","艮","離","文飾之美","外在修飾有度，內在才是根本。"],
+    ["剝","艮","坤","剝落衰退","退潮時保存實力，不硬撐。"],
+    ["復","坤","震","回復生機","一陽來復，轉機從小處開始。"],
+    ["無妄","乾","震","真誠無妄","不妄為、不妄求，心正路直。"],
+    ["大畜","艮","乾","大有蓄積","蓄大德、養大才，厚積薄發。"],
+    ["頤","艮","震","頤養正道","吃什麼、說什麼，都在養自己。"],
+    ["大過","兌","巽","非常之時","棟樑彎曲時，要有非常的擔當。"],
+    ["坎","坎","坎","重險習坎","險中求通，誠信是渡河的船。"],
+    ["離","離","離","附麗光明","火要附薪，人要附正道而明。"],
+    ["咸","兌","艮","感應相通","真誠感應，不言也能相通。"],
+    ["恆","震","巽","恆久守常","長久之道，在於守住日常。"],
+    ["遯","乾","艮","退避藏鋒","該退就退，退是為了走更遠。"],
+    ["大壯","震","乾","壯盛守禮","力量大的時候，更要守規矩。"],
+    ["晉","離","坤","晉升光明","旭日東升，順勢展現自己。"],
+    ["明夷","坤","離","韜光養晦","光明受傷時，藏鋒守志。"],
+    ["家人","巽","離","齊家之道","家和則萬事興，言行有物。"],
+    ["睽","離","兌","乖離求同","意見相左時，求同存異。"],
+    ["蹇","坎","艮","艱難險阻","前路有險，繞道也是智慧。"],
+    ["解","震","坎","解除鬆綁","結解開了，先鬆一口氣再出發。"],
+    ["損","艮","兌","減損修身","減掉多餘的，留下重要的。"],
+    ["益","巽","震","增益利人","利人者人恆利之，越給越有。"],
+    ["夬","兌","乾","決斷去除","當斷則斷，公開而果決。"],
+    ["姤","乾","巽","相遇邂逅","不期而遇，先看清再靠近。"],
+    ["萃","兌","坤","聚集群賢","人聚在一起，要有共同的方向。"],
+    ["升","坤","巽","上升進取","積小步成大步，柔順而升。"],
+    ["困","兌","坎","困頓守志","困境中守住志向與笑容。"],
+    ["井","坎","巽","井養不窮","像水井一樣，持續滋養他人。"],
+    ["革","兌","離","變革更新","該改就改，革故才能鼎新。"],
+    ["鼎","離","巽","鼎新養賢","立新局、養人才，穩重而新。"],
+    ["震","震","震","震動警醒","雷聲驚醒人，驚後更要鎮定。"],
+    ["艮","艮","艮","止定安身","知止而後有定，停下來看清。"],
+    ["漸","巽","艮","循序漸進","鴻雁漸進，好事慢慢來。"],
+    ["歸妹","震","兌","歸宿定位","位置對了，關係才長久。"],
+    ["豐","震","離","豐盛盛大","豐盛之時，分享讓它更久。"],
+    ["旅","離","艮","旅行在外","在外靠謙和與分寸安身。"],
+    ["巽","巽","巽","順入滲透","風行無孔不入，柔能克剛。"],
+    ["兌","兌","兌","喜悅交流","和顏悅色，朋友自來。"],
+    ["渙","巽","坎","渙散化解","散開的，要重新凝聚人心。"],
+    ["節","坎","兌","節制有度","有節制，才有長久的自由。"],
+    ["中孚","巽","兌","誠信感通","心誠則靈，信立則事成。"],
+    ["小過","震","艮","小有過越","小事可過，大事守中。"],
+    ["既濟","坎","離","事成守成","成功之後，守成更難。"],
+    ["未濟","離","坎","未成待續","還沒完成，就是還有機會。"]
+  ];
+
+  var QUESTIONS = [
+    "你現在的人生局面，最像哪一卦？為什麼？",
+    "如果把最近的煩惱看成一局牌，你手上最好的一張牌是什麼？",
+    "哪一件事正在「密雲不雨」——只差最後一場雨？",
+    "你上一次「該退就退」，退出了什麼、又保住了什麼？",
+    "如果人生可以換一張牌，你最想換掉哪一張？",
+    "你身邊誰是你的「同人」——同心協力、一起成事的人？",
+    "有什麼結，拖了很久，其實今天就能解開？",
+    "你的「小畜」在哪裡——正在默默積蓄、還沒被看見的實力？",
+    "如果明天是新的一局，你想先打哪一張牌？",
+    "哪一個「損」，減掉之後反而讓你更富有？",
+    "你正在等待的時機，出現時你認得出來嗎？",
+    "把今年看成一卦：上卦是外在情勢，下卦是你的內心，各是什麼？"
+  ];
+
+  function hexLines(h){
+    return TRIGRAMS[h[2]].lines.concat(TRIGRAMS[h[1]].lines); /* 下而上 */
+  }
+  function linesHTML(lines, sizeClass){
+    var html = '<div class="lines ' + (sizeClass || "") + '" aria-hidden="true">';
+    for (var i = lines.length - 1; i >= 0; i--){
+      if (lines[i] === 1){
+        html += '<div class="yao"><i></i></div>';
+      } else {
+        html += '<div class="yao yin"><i></i><i></i></div>';
+      }
+    }
+    return html + "</div>";
+  }
+  function compText(h){
+    var up = TRIGRAMS[h[1]], low = TRIGRAMS[h[2]];
+    return h[1] + up.nature + "在上・" + h[2] + low.nature + "在下（上卦" + h[1] + "・下卦" + h[2] + "）";
+  }
+
+  /* ---------- 摸牌 ---------- */
+  var bigTile = document.getElementById("bigTile");
+  var drawReading = document.getElementById("drawReading");
+  var drawBtn = document.getElementById("drawBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var drawCount = document.getElementById("drawCount");
+  var handEl = document.getElementById("hand");
+  var handLabel = document.getElementById("handLabel");
+  var deck = [];
+  var drawn = [];
+
+  function shuffleDeck(){
+    deck = HEXAGRAMS.map(function(_, i){ return i; });
+    for (var i = deck.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+    }
+  }
+  shuffleDeck();
+
+  function drawTile(){
+    if (deck.length === 0){
+      drawReading.innerHTML = "<p>六十四張牌都摸完了——這一局，整副易經都陪你走過一遍。</p><p>按「重新洗牌」，再開新的一局。</p>";
+      drawBtn.hidden = true;
+      return;
+    }
+    var idx = deck.pop();
+    var h = HEXAGRAMS[idx];
+    drawn.push(idx);
+
+    bigTile.classList.remove("back", "flip");
+    void bigTile.offsetWidth; /* 重新觸發翻牌動畫 */
+    bigTile.classList.add("flip");
+    bigTile.innerHTML =
+      '<div class="no">第 ' + (idx + 1) + ' 卦</div>' +
+      linesHTML(hexLines(h), "") +
+      '<div class="name">' + h[0] + '</div>' +
+      '<div class="kw">' + h[3] + '</div>';
+
+    drawReading.innerHTML =
+      '<p class="upper-lower">' + compText(h) + '</p>' +
+      '<p>' + h[4] + '</p>' +
+      '<p>把這張牌對回你剛才想的那件事——它提醒了你什麼？</p>';
+
+    drawCount.textContent = "已摸 " + drawn.length + " 張・牌牆剩 " + deck.length + " 張";
+    drawBtn.textContent = deck.length === 0 ? "摸完這一局" : "再摸一張";
+    resetBtn.hidden = false;
+
+    handLabel.hidden = false;
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "hand-chip";
+    chip.textContent = h[0];
+    chip.title = "第" + (idx + 1) + "卦・" + h[3];
+    chip.addEventListener("click", function(){
+      selectHexagram(idx, true);
+    });
+    handEl.appendChild(chip);
+  }
+
+  function resetGame(){
+    shuffleDeck();
+    drawn = [];
+    handEl.innerHTML = "";
+    handLabel.hidden = true;
+    resetBtn.hidden = true;
+    drawBtn.hidden = false;
+    drawBtn.textContent = "摸一張卦牌";
+    drawCount.textContent = "尚未開局";
+    bigTile.className = "big-tile back";
+    bigTile.innerHTML = '<div class="back-mark">卦</div><div class="back-sub">玩 卦</div>';
+    drawReading.innerHTML =
+      "<p>牌洗好了，重新扣在桌上。</p>" +
+      "<p>心裡想一件正在面對的事，摸一張，看看它怎麼說。</p>";
+  }
+  drawBtn.addEventListener("click", drawTile);
+  resetBtn.addEventListener("click", resetGame);
+
+  /* ---------- 八卦牌 ---------- */
+  var triEl = document.getElementById("trigrams");
+  var activeTri = null;
+  TRI_ORDER.forEach(function(name){
+    var t = TRIGRAMS[name];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tri-tile";
+    b.dataset.tri = name;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML =
+      linesHTML(t.lines, "small") +
+      '<span class="t-name">' + name + '</span>' +
+      '<span class="t-nature">' + t.nature + '・' + t.attr + '</span>';
+    b.addEventListener("click", function(){
+      activeTri = (activeTri === name) ? null : name;
+      syncTriTiles();
+      renderWall();
+    });
+    triEl.appendChild(b);
+  });
+  function syncTriTiles(){
+    Array.prototype.forEach.call(triEl.children, function(el){
+      var on = el.dataset.tri === activeTri;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  /* ---------- 六十四卦牌牆 ---------- */
+  var wallEl = document.getElementById("wall");
+  var searchEl = document.getElementById("search");
+  var filterNote = document.getElementById("filterNote");
+  var detailEl = document.getElementById("detail");
+  var selected = 0;
+
+  function renderWall(){
+    var q = searchEl.value.trim();
+    wallEl.innerHTML = "";
+    var shown = 0;
+    HEXAGRAMS.forEach(function(h, idx){
+      if (activeTri && h[1] !== activeTri && h[2] !== activeTri) return;
+      if (q && h[0].indexOf(q) === -1 && h[3].indexOf(q) === -1 && h[4].indexOf(q) === -1) return;
+      shown++;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hex-tile" + (idx === selected ? " selected" : "");
+      b.innerHTML =
+        '<span class="h-no">' + (idx + 1) + '</span>' +
+        linesHTML(hexLines(h), "mini") +
+        '<span class="h-name">' + h[0] + '</span>';
+      b.addEventListener("click", function(){ selectHexagram(idx, false); });
+      wallEl.appendChild(b);
+    });
+    if (shown === 0){
+      wallEl.innerHTML = '<div class="wall-empty">桌上找不到這樣的牌，換個關鍵字試試。</div>';
+    }
+    var note = "共 " + shown + " 張";
+    if (activeTri) note += "・含「" + activeTri + "」卦";
+    filterNote.innerHTML = note + (activeTri || q ? ' <button type="button" id="clearFilter">清除篩選</button>' : "");
+    var clear = document.getElementById("clearFilter");
+    if (clear){
+      clear.addEventListener("click", function(){
+        activeTri = null;
+        searchEl.value = "";
+        syncTriTiles();
+        renderWall();
+      });
+    }
+  }
+
+  function selectHexagram(idx, scroll){
+    selected = idx;
+    var h = HEXAGRAMS[idx];
+    detailEl.innerHTML =
+      '<div class="detail-tile">' +
+        '<div class="no">第 ' + (idx + 1) + ' 卦</div>' +
+        linesHTML(hexLines(h), "small") +
+        '<div class="name">' + h[0] + '</div>' +
+      '</div>' +
+      '<div class="detail-body">' +
+        '<h3>' + h[0] + '卦・' + h[3] + '</h3>' +
+        '<p class="comp">' + compText(h) + '</p>' +
+        '<p>' + h[4] + '</p>' +
+        '<p class="ask">想一想：你現在的生活裡，哪一件事正走在「' + h[0] + '」的局面裡？</p>' +
+      '</div>';
+    renderWall();
+    if (scroll){
+      detailEl.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+  }
+  searchEl.addEventListener("input", renderWall);
+
+  /* ---------- 思考題 ---------- */
+  var qEl = document.getElementById("question");
+  var lastQ = 0;
+  document.getElementById("questionBtn").addEventListener("click", function(){
+    var n;
+    do { n = Math.floor(Math.random() * QUESTIONS.length); } while (n === lastQ);
+    lastQ = n;
+    qEl.textContent = QUESTIONS[n];
+  });
+
+  selectHexagram(0, false);
+})();
+</script>
+</body>
+</html>
